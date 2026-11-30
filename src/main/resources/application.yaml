@@ -20,7 +20,7 @@ spring:
         max-page-size: 100
 
   jpa:
-    open-in-view: false
+    open-in-view: true
     hibernate:
       ddl-auto: create
     properties:
