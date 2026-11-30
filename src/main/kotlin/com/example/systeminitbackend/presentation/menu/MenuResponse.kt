@@ -1,10 +1,10 @@
-package com.example.systeminitbackend.application.menu
+package com.example.systeminitbackend.presentation.menu
 
 import com.example.systeminitbackend.domain.layer0.menu.Menu
 import com.example.systeminitbackend.domain.layer0.menu.MenuScope
 import com.example.systeminitbackend.domain.layer0.menu.MenuType
 
-data class MenuResult(
+data class MenuResponse(
     val id: Long,
     val parentId: Long?,
     val code: String,
@@ -18,9 +18,9 @@ data class MenuResult(
     val enabled: Boolean,
 ) {
     companion object {
-        fun from(menu: Menu): MenuResult = MenuResult(
+        fun from(menu: Menu): MenuResponse = MenuResponse(
             id = menu.id!!,
-            parentId = menu.parent?.id,
+            parentId = menu.parentId,
             code = menu.code,
             name = menu.name,
             labelKey = menu.labelKey,

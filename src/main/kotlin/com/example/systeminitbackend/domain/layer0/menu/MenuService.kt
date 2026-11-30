@@ -3,12 +3,15 @@ package com.example.systeminitbackend.domain.layer0.menu
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Slice
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
+@Transactional(readOnly = true)
 class MenuService(
     private val menuRepository: MenuRepository,
 ) {
 
+    @Transactional
     fun create(
         parentId: Long?,
         code: String,
@@ -21,8 +24,9 @@ class MenuService(
         scope: MenuScope,
         enabled: Boolean,
     ): Menu {
+        parentId?.let(::getById)
         val menu = Menu(
-            parent = parentId?.let(::getById),
+            parentId = parentId,
             code = code,
             name = name,
             labelKey = labelKey,
@@ -43,6 +47,7 @@ class MenuService(
 
     fun count(): Long = menuRepository.countByDeletedFalse()
 
+    @Transactional
     fun update(
         id: Long,
         parentId: Long?,
@@ -56,8 +61,9 @@ class MenuService(
         enabled: Boolean,
     ): Menu {
         val menu = getById(id)
+        validateParent(id, parentId)
         menu.update(
-            parent = parentId?.let(::getById),
+            parentId = parentId,
             name = name,
             labelKey = labelKey,
             type = type,
@@ -70,7 +76,17 @@ class MenuService(
         return menu
     }
 
+    @Transactional
     fun delete(id: Long) {
         getById(id).delete()
+    }
+
+    // 상위 메뉴를 따라 올라가며 자기 자신이 나오면 트리가 순환한다.
+    private fun validateParent(id: Long, parentId: Long?) {
+        var ancestorId = parentId
+        while (ancestorId != null) {
+            require(ancestorId != id) { "자기 자신이나 하위 메뉴를 상위 메뉴로 지정할 수 없습니다." }
+            ancestorId = getById(ancestorId).parentId
+        }
     }
 }

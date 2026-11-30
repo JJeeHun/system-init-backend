@@ -1,27 +1,34 @@
 package com.example.systeminitbackend.domain.layer1.accountmenu
 
-import com.example.systeminitbackend.domain.layer0.account.Account
-import com.example.systeminitbackend.domain.layer0.menu.Menu
+import com.example.systeminitbackend.domain.layer0.account.AccountService
+import com.example.systeminitbackend.domain.layer0.menu.MenuService
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Slice
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
+@Transactional(readOnly = true)
 class AccountMenuService(
     private val accountMenuRepository: AccountMenuRepository,
+    private val accountService: AccountService,
+    private val menuService: MenuService,
 ) {
 
+    @Transactional
     fun create(
-        account: Account,
-        menu: Menu,
+        accountId: Long,
+        menuId: Long,
         canView: Boolean,
         canCreate: Boolean,
         canUpdate: Boolean,
         canDelete: Boolean,
     ): AccountMenu {
+        accountService.getById(accountId)
+        menuService.getById(menuId)
         val accountMenu = AccountMenu(
-            account = account,
-            menu = menu,
+            accountId = accountId,
+            menuId = menuId,
             canView = canView,
             canCreate = canCreate,
             canUpdate = canUpdate,
@@ -38,6 +45,7 @@ class AccountMenuService(
 
     fun count(): Long = accountMenuRepository.countByDeletedFalse()
 
+    @Transactional
     fun changePermissions(
         id: Long,
         canView: Boolean,
@@ -50,6 +58,7 @@ class AccountMenuService(
         return accountMenu
     }
 
+    @Transactional
     fun delete(id: Long) {
         getById(id).delete()
     }

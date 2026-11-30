@@ -1,4 +1,4 @@
-package com.example.systeminitbackend.application.common
+package com.example.systeminitbackend.presentation.common
 
 import org.springframework.data.domain.Slice
 

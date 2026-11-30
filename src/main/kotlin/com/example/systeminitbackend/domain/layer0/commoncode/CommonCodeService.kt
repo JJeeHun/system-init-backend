@@ -3,13 +3,16 @@ package com.example.systeminitbackend.domain.layer0.commoncode
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Slice
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
+@Transactional(readOnly = true)
 class CommonCodeService(
     private val commonCodeGroupRepository: CommonCodeGroupRepository,
     private val commonCodeRepository: CommonCodeRepository,
 ) {
 
+    @Transactional
     fun createGroup(
         code: String,
         name: String,
@@ -35,16 +38,19 @@ class CommonCodeService(
 
     fun countGroups(): Long = commonCodeGroupRepository.countByDeletedFalse()
 
+    @Transactional
     fun updateGroup(id: Long, name: String, description: String?, sortOrder: Int, enabled: Boolean): CommonCodeGroup {
         val group = getGroupById(id)
         group.update(name, description, sortOrder, enabled)
         return group
     }
 
+    @Transactional
     fun deleteGroup(id: Long) {
         getGroupById(id).delete()
     }
 
+    @Transactional
     fun createCode(
         groupId: Long,
         code: String,
@@ -53,8 +59,9 @@ class CommonCodeService(
         sortOrder: Int,
         enabled: Boolean,
     ): CommonCode {
+        getGroupById(groupId)
         val commonCode = CommonCode(
-            group = getGroupById(groupId),
+            groupId = groupId,
             code = code,
             name = name,
             description = description,
@@ -72,12 +79,14 @@ class CommonCodeService(
 
     fun countCodes(): Long = commonCodeRepository.countByDeletedFalse()
 
+    @Transactional
     fun updateCode(id: Long, name: String, description: String?, sortOrder: Int, enabled: Boolean): CommonCode {
         val commonCode = getCodeById(id)
         commonCode.update(name, description, sortOrder, enabled)
         return commonCode
     }
 
+    @Transactional
     fun deleteCode(id: Long) {
         getCodeById(id).delete()
     }

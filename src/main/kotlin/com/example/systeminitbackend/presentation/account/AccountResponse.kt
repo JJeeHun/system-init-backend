@@ -1,8 +1,8 @@
-package com.example.systeminitbackend.application.account
+package com.example.systeminitbackend.presentation.account
 
 import com.example.systeminitbackend.domain.layer0.account.Account
 
-data class AccountResult(
+data class AccountResponse(
     val id: Long,
     val loginId: String,
     val name: String,
@@ -11,7 +11,7 @@ data class AccountResult(
     val enabled: Boolean,
 ) {
     companion object {
-        fun from(account: Account): AccountResult = AccountResult(
+        fun from(account: Account): AccountResponse = AccountResponse(
             id = account.id!!,
             loginId = account.loginId,
             name = account.name,

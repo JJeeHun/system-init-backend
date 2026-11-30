@@ -3,19 +3,16 @@ package com.example.systeminitbackend.domain.layer0.commoncode
 import com.example.systeminitbackend.domain.common.BaseEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
-import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
-import jakarta.persistence.JoinColumn
-import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
 
 @Entity
 @Table(uniqueConstraints = [UniqueConstraint(columnNames = ["group_id", "code"])])
 class CommonCode(
-    group: CommonCodeGroup,
+    groupId: Long,
     code: String,
     name: String,
     description: String?,
@@ -27,9 +24,8 @@ class CommonCode(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "group_id", nullable = false, updatable = false)
-    var group: CommonCodeGroup = group
+    @Column(nullable = false, updatable = false)
+    var groupId: Long = groupId
         protected set
 
     @Column(nullable = false, length = 50, updatable = false)

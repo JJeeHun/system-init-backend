@@ -1,9 +1,8 @@
 package com.example.systeminitbackend.presentation.account
 
-import com.example.systeminitbackend.application.account.AccountFacade
-import com.example.systeminitbackend.application.account.AccountResult
-import com.example.systeminitbackend.application.common.CountResult
-import com.example.systeminitbackend.application.common.SliceResult
+import com.example.systeminitbackend.presentation.common.CountResult
+import com.example.systeminitbackend.presentation.common.SliceResult
+import com.example.systeminitbackend.domain.layer0.account.AccountService
 import com.example.systeminitbackend.presentation.common.withIdTiebreaker
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -27,39 +26,49 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/api/accounts")
 class AccountController(
-    private val accountFacade: AccountFacade,
+    private val accountService: AccountService,
 ) {
 
     @Operation(summary = "계정 생성")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    fun create(@Valid @RequestBody request: CreateAccountRequest): AccountResult =
-        accountFacade.create(request.toCommand())
+    fun create(@Valid @RequestBody request: CreateAccountRequest): AccountResponse =
+        AccountResponse.from(
+            accountService.register(
+                loginId = request.loginId,
+                rawPassword = request.password,
+                name = request.name,
+                email = request.email,
+                centerCode = request.centerCode,
+                enabled = request.enabled,
+            ),
+        )
 
     @Operation(summary = "계정 단건 조회")
     @GetMapping("/{id}")
-    fun get(@PathVariable id: Long): AccountResult = accountFacade.get(id)
+    fun get(@PathVariable id: Long): AccountResponse = AccountResponse.from(accountService.getById(id))
 
     @Operation(summary = "계정 목록 조회")
     @GetMapping
     fun getAll(
         @ParameterObject @PageableDefault(size = 20, sort = ["id"], direction = Sort.Direction.DESC)
         pageable: Pageable,
-    ): SliceResult<AccountResult> = accountFacade.getAll(pageable.withIdTiebreaker())
+    ): SliceResult<AccountResponse> =
+        SliceResult.from(accountService.getAll(pageable.withIdTiebreaker()), AccountResponse::from)
 
     @Operation(summary = "계정 전체 건수 조회")
     @GetMapping("/count")
-    fun count(): CountResult = accountFacade.count()
+    fun count(): CountResult = CountResult(accountService.count())
 
     @Operation(summary = "계정 프로필 수정")
     @PutMapping("/{id}")
-    fun update(@PathVariable id: Long, @Valid @RequestBody request: UpdateAccountRequest): AccountResult =
-        accountFacade.update(id, request.toCommand())
+    fun update(@PathVariable id: Long, @Valid @RequestBody request: UpdateAccountRequest): AccountResponse =
+        AccountResponse.from(accountService.updateProfile(id, request.name, request.email, request.centerCode))
 
     @Operation(summary = "계정 삭제")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(@PathVariable id: Long) {
-        accountFacade.delete(id)
+        accountService.delete(id)
     }
 }

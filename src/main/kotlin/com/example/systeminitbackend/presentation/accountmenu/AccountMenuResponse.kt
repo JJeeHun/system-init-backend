@@ -1,8 +1,8 @@
-package com.example.systeminitbackend.application.accountmenu
+package com.example.systeminitbackend.presentation.accountmenu
 
 import com.example.systeminitbackend.domain.layer1.accountmenu.AccountMenu
 
-data class AccountMenuResult(
+data class AccountMenuResponse(
     val id: Long,
     val accountId: Long,
     val menuId: Long,
@@ -12,10 +12,10 @@ data class AccountMenuResult(
     val canDelete: Boolean,
 ) {
     companion object {
-        fun from(accountMenu: AccountMenu): AccountMenuResult = AccountMenuResult(
+        fun from(accountMenu: AccountMenu): AccountMenuResponse = AccountMenuResponse(
             id = accountMenu.id!!,
-            accountId = accountMenu.account.id!!,
-            menuId = accountMenu.menu.id!!,
+            accountId = accountMenu.accountId,
+            menuId = accountMenu.menuId,
             canView = accountMenu.canView,
             canCreate = accountMenu.canCreate,
             canUpdate = accountMenu.canUpdate,

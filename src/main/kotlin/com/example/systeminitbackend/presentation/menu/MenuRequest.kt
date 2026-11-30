@@ -1,7 +1,5 @@
 package com.example.systeminitbackend.presentation.menu
 
-import com.example.systeminitbackend.application.menu.CreateMenuCommand
-import com.example.systeminitbackend.application.menu.UpdateMenuCommand
 import com.example.systeminitbackend.domain.layer0.menu.MenuScope
 import com.example.systeminitbackend.domain.layer0.menu.MenuType
 import jakarta.validation.constraints.NotBlank
@@ -25,20 +23,7 @@ data class CreateMenuRequest(
     val sortOrder: Int = 0,
     val scope: MenuScope,
     val enabled: Boolean = true,
-) {
-    fun toCommand() = CreateMenuCommand(
-        parentId = parentId,
-        code = code,
-        name = name,
-        labelKey = labelKey,
-        type = type,
-        path = path,
-        icon = icon,
-        sortOrder = sortOrder,
-        scope = scope,
-        enabled = enabled,
-    )
-}
+)
 
 data class UpdateMenuRequest(
     val parentId: Long? = null,
@@ -55,16 +40,4 @@ data class UpdateMenuRequest(
     val sortOrder: Int = 0,
     val scope: MenuScope,
     val enabled: Boolean = true,
-) {
-    fun toCommand() = UpdateMenuCommand(
-        parentId = parentId,
-        name = name,
-        labelKey = labelKey,
-        type = type,
-        path = path,
-        icon = icon,
-        sortOrder = sortOrder,
-        scope = scope,
-        enabled = enabled,
-    )
-}
+)

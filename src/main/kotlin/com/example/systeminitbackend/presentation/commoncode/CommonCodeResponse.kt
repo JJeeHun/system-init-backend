@@ -1,9 +1,9 @@
-package com.example.systeminitbackend.application.commoncode
+package com.example.systeminitbackend.presentation.commoncode
 
 import com.example.systeminitbackend.domain.layer0.commoncode.CommonCode
 import com.example.systeminitbackend.domain.layer0.commoncode.CommonCodeGroup
 
-data class CommonCodeGroupResult(
+data class CommonCodeGroupResponse(
     val id: Long,
     val code: String,
     val name: String,
@@ -12,7 +12,7 @@ data class CommonCodeGroupResult(
     val enabled: Boolean,
 ) {
     companion object {
-        fun from(group: CommonCodeGroup): CommonCodeGroupResult = CommonCodeGroupResult(
+        fun from(group: CommonCodeGroup): CommonCodeGroupResponse = CommonCodeGroupResponse(
             id = group.id!!,
             code = group.code,
             name = group.name,
@@ -23,7 +23,7 @@ data class CommonCodeGroupResult(
     }
 }
 
-data class CommonCodeResult(
+data class CommonCodeResponse(
     val id: Long,
     val groupId: Long,
     val code: String,
@@ -33,9 +33,9 @@ data class CommonCodeResult(
     val enabled: Boolean,
 ) {
     companion object {
-        fun from(commonCode: CommonCode): CommonCodeResult = CommonCodeResult(
+        fun from(commonCode: CommonCode): CommonCodeResponse = CommonCodeResponse(
             id = commonCode.id!!,
-            groupId = commonCode.group.id!!,
+            groupId = commonCode.groupId,
             code = commonCode.code,
             name = commonCode.name,
             description = commonCode.description,

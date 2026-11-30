@@ -3,13 +3,16 @@ package com.example.systeminitbackend.domain.layer0.account
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Slice
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
+@Transactional(readOnly = true)
 class AccountService(
     private val accountRepository: AccountRepository,
     private val passwordEncoder: PasswordEncoder,
 ) {
 
+    @Transactional
     fun register(
         loginId: String,
         rawPassword: String,
@@ -37,12 +40,14 @@ class AccountService(
 
     fun count(): Long = accountRepository.countByDeletedFalse()
 
+    @Transactional
     fun updateProfile(id: Long, name: String, email: String, centerCode: String?): Account {
         val account = getById(id)
         account.updateProfile(name, email, centerCode)
         return account
     }
 
+    @Transactional
     fun delete(id: Long) {
         getById(id).delete()
     }

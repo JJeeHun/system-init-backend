@@ -1,9 +1,8 @@
 package com.example.systeminitbackend.presentation.commoncode
 
-import com.example.systeminitbackend.application.common.CountResult
-import com.example.systeminitbackend.application.common.SliceResult
-import com.example.systeminitbackend.application.commoncode.CommonCodeFacade
-import com.example.systeminitbackend.application.commoncode.CommonCodeResult
+import com.example.systeminitbackend.presentation.common.CountResult
+import com.example.systeminitbackend.presentation.common.SliceResult
+import com.example.systeminitbackend.domain.layer0.commoncode.CommonCodeService
 import com.example.systeminitbackend.presentation.common.withIdTiebreaker
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -27,39 +26,51 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/api/common-codes")
 class CommonCodeController(
-    private val commonCodeFacade: CommonCodeFacade,
+    private val commonCodeService: CommonCodeService,
 ) {
 
     @Operation(summary = "공통코드 생성")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    fun create(@Valid @RequestBody request: CreateCommonCodeRequest): CommonCodeResult =
-        commonCodeFacade.createCode(request.toCommand())
+    fun create(@Valid @RequestBody request: CreateCommonCodeRequest): CommonCodeResponse =
+        CommonCodeResponse.from(
+            commonCodeService.createCode(
+                groupId = request.groupId,
+                code = request.code,
+                name = request.name,
+                description = request.description,
+                sortOrder = request.sortOrder,
+                enabled = request.enabled,
+            ),
+        )
 
     @Operation(summary = "공통코드 단건 조회")
     @GetMapping("/{id}")
-    fun get(@PathVariable id: Long): CommonCodeResult = commonCodeFacade.getCode(id)
+    fun get(@PathVariable id: Long): CommonCodeResponse = CommonCodeResponse.from(commonCodeService.getCodeById(id))
 
     @Operation(summary = "공통코드 목록 조회")
     @GetMapping
     fun getAll(
         @ParameterObject @PageableDefault(size = 20, sort = ["id"], direction = Sort.Direction.DESC)
         pageable: Pageable,
-    ): SliceResult<CommonCodeResult> = commonCodeFacade.getAllCodes(pageable.withIdTiebreaker())
+    ): SliceResult<CommonCodeResponse> =
+        SliceResult.from(commonCodeService.getAllCodes(pageable.withIdTiebreaker()), CommonCodeResponse::from)
 
     @Operation(summary = "공통코드 전체 건수 조회")
     @GetMapping("/count")
-    fun count(): CountResult = commonCodeFacade.countCodes()
+    fun count(): CountResult = CountResult(commonCodeService.countCodes())
 
     @Operation(summary = "공통코드 수정")
     @PutMapping("/{id}")
-    fun update(@PathVariable id: Long, @Valid @RequestBody request: UpdateCommonCodeRequest): CommonCodeResult =
-        commonCodeFacade.updateCode(id, request.toCommand())
+    fun update(@PathVariable id: Long, @Valid @RequestBody request: UpdateCommonCodeRequest): CommonCodeResponse =
+        CommonCodeResponse.from(
+            commonCodeService.updateCode(id, request.name, request.description, request.sortOrder, request.enabled),
+        )
 
     @Operation(summary = "공통코드 삭제")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(@PathVariable id: Long) {
-        commonCodeFacade.deleteCode(id)
+        commonCodeService.deleteCode(id)
     }
 }

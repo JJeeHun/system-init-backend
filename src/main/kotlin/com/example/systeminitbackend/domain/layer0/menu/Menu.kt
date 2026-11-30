@@ -5,16 +5,13 @@ import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
-import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
-import jakarta.persistence.JoinColumn
-import jakarta.persistence.ManyToOne
 
 @Entity
 class Menu(
-    parent: Menu?,
+    parentId: Long?,
     code: String,
     name: String,
     labelKey: String?,
@@ -30,9 +27,7 @@ class Menu(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "parent_id")
-    var parent: Menu? = parent
+    var parentId: Long? = parentId
         protected set
 
     @Column(nullable = false, unique = true, length = 50, updatable = false)
@@ -79,7 +74,7 @@ class Menu(
     }
 
     fun update(
-        parent: Menu?,
+        parentId: Long?,
         name: String,
         labelKey: String?,
         type: MenuType,
@@ -90,8 +85,8 @@ class Menu(
         enabled: Boolean,
     ) {
         validate(name, sortOrder)
-        validateParent(parent)
-        this.parent = parent
+        validateParent(parentId)
+        this.parentId = parentId
         this.name = name
         this.labelKey = labelKey
         this.type = type
@@ -107,13 +102,8 @@ class Menu(
         require(sortOrder >= 0) { "정렬 순서는 0 이상이어야 합니다." }
     }
 
-    // 자기 자신이나 하위 메뉴를 상위로 지정하면 트리가 순환한다.
-    private fun validateParent(parent: Menu?) {
-        val selfId = id ?: return
-        var ancestor = parent
-        while (ancestor != null) {
-            require(ancestor.id != selfId) { "자기 자신이나 하위 메뉴를 상위 메뉴로 지정할 수 없습니다." }
-            ancestor = ancestor.parent
-        }
+    // 하위 메뉴까지 포함한 순환 검사는 MenuService에서 한다.
+    private fun validateParent(parentId: Long?) {
+        require(parentId == null || parentId != id) { "자기 자신을 상위 메뉴로 지정할 수 없습니다." }
     }
 }

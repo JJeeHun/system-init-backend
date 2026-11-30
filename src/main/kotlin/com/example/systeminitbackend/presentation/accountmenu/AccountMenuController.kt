@@ -1,9 +1,8 @@
 package com.example.systeminitbackend.presentation.accountmenu
 
-import com.example.systeminitbackend.application.accountmenu.AccountMenuFacade
-import com.example.systeminitbackend.application.accountmenu.AccountMenuResult
-import com.example.systeminitbackend.application.common.CountResult
-import com.example.systeminitbackend.application.common.SliceResult
+import com.example.systeminitbackend.domain.layer1.accountmenu.AccountMenuService
+import com.example.systeminitbackend.presentation.common.CountResult
+import com.example.systeminitbackend.presentation.common.SliceResult
 import com.example.systeminitbackend.presentation.common.withIdTiebreaker
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -27,39 +26,57 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/api/account-menus")
 class AccountMenuController(
-    private val accountMenuFacade: AccountMenuFacade,
+    private val accountMenuService: AccountMenuService,
 ) {
 
     @Operation(summary = "계정 메뉴 권한 생성")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    fun create(@Valid @RequestBody request: CreateAccountMenuRequest): AccountMenuResult =
-        accountMenuFacade.create(request.toCommand())
+    fun create(@Valid @RequestBody request: CreateAccountMenuRequest): AccountMenuResponse =
+        AccountMenuResponse.from(
+            accountMenuService.create(
+                accountId = request.accountId,
+                menuId = request.menuId,
+                canView = request.canView,
+                canCreate = request.canCreate,
+                canUpdate = request.canUpdate,
+                canDelete = request.canDelete,
+            ),
+        )
 
     @Operation(summary = "계정 메뉴 권한 단건 조회")
     @GetMapping("/{id}")
-    fun get(@PathVariable id: Long): AccountMenuResult = accountMenuFacade.get(id)
+    fun get(@PathVariable id: Long): AccountMenuResponse = AccountMenuResponse.from(accountMenuService.getById(id))
 
     @Operation(summary = "계정 메뉴 권한 목록 조회")
     @GetMapping
     fun getAll(
         @ParameterObject @PageableDefault(size = 20, sort = ["id"], direction = Sort.Direction.DESC)
         pageable: Pageable,
-    ): SliceResult<AccountMenuResult> = accountMenuFacade.getAll(pageable.withIdTiebreaker())
+    ): SliceResult<AccountMenuResponse> =
+        SliceResult.from(accountMenuService.getAll(pageable.withIdTiebreaker()), AccountMenuResponse::from)
 
     @Operation(summary = "계정 메뉴 권한 전체 건수 조회")
     @GetMapping("/count")
-    fun count(): CountResult = accountMenuFacade.count()
+    fun count(): CountResult = CountResult(accountMenuService.count())
 
     @Operation(summary = "계정 메뉴 권한 변경")
     @PutMapping("/{id}")
-    fun update(@PathVariable id: Long, @Valid @RequestBody request: UpdateAccountMenuRequest): AccountMenuResult =
-        accountMenuFacade.update(id, request.toCommand())
+    fun update(@PathVariable id: Long, @Valid @RequestBody request: UpdateAccountMenuRequest): AccountMenuResponse =
+        AccountMenuResponse.from(
+            accountMenuService.changePermissions(
+                id = id,
+                canView = request.canView,
+                canCreate = request.canCreate,
+                canUpdate = request.canUpdate,
+                canDelete = request.canDelete,
+            ),
+        )
 
     @Operation(summary = "계정 메뉴 권한 삭제")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(@PathVariable id: Long) {
-        accountMenuFacade.delete(id)
+        accountMenuService.delete(id)
     }
 }

@@ -1,24 +1,19 @@
 package com.example.systeminitbackend.domain.layer1.rolemenu
 
 import com.example.systeminitbackend.domain.common.BaseEntity
-import com.example.systeminitbackend.domain.layer0.menu.Menu
-import com.example.systeminitbackend.domain.layer0.role.Role
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
-import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
-import jakarta.persistence.JoinColumn
-import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
 
 @Entity
 @Table(uniqueConstraints = [UniqueConstraint(columnNames = ["role_id", "menu_id"])])
 class RoleMenu(
-    role: Role,
-    menu: Menu,
+    roleId: Long,
+    menuId: Long,
     canView: Boolean,
     canCreate: Boolean,
     canUpdate: Boolean,
@@ -29,14 +24,12 @@ class RoleMenu(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "role_id", nullable = false, updatable = false)
-    var role: Role = role
+    @Column(nullable = false, updatable = false)
+    var roleId: Long = roleId
         protected set
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "menu_id", nullable = false, updatable = false)
-    var menu: Menu = menu
+    @Column(nullable = false, updatable = false)
+    var menuId: Long = menuId
         protected set
 
     @Column(nullable = false)

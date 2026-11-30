@@ -1,6 +1,5 @@
 package com.example.systeminitbackend.presentation.notification
 
-import com.example.systeminitbackend.application.notification.CreateNotificationCommand
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 
@@ -12,11 +11,4 @@ data class CreateNotificationRequest(
     val content: String,
     @field:Size(max = 200)
     val linkPath: String? = null,
-) {
-    fun toCommand() = CreateNotificationCommand(
-        recipientId = recipientId,
-        title = title,
-        content = content,
-        linkPath = linkPath,
-    )
-}
+)

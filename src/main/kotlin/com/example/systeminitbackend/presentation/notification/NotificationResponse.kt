@@ -1,9 +1,9 @@
-package com.example.systeminitbackend.application.notification
+package com.example.systeminitbackend.presentation.notification
 
 import com.example.systeminitbackend.domain.layer1.notification.Notification
 import java.time.LocalDateTime
 
-data class NotificationResult(
+data class NotificationResponse(
     val id: Long,
     val recipientId: Long,
     val title: String,
@@ -13,9 +13,9 @@ data class NotificationResult(
     val readAt: LocalDateTime?,
 ) {
     companion object {
-        fun from(notification: Notification): NotificationResult = NotificationResult(
+        fun from(notification: Notification): NotificationResponse = NotificationResponse(
             id = notification.id!!,
-            recipientId = notification.recipient.id!!,
+            recipientId = notification.recipientId,
             title = notification.title,
             content = notification.content,
             linkPath = notification.linkPath,
