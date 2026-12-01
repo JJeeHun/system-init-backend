@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController
 
 @Tag(name = "CommonCodeGroup", description = "공통코드 그룹")
 @RestController
-@RequestMapping("/api/common-code-groups")
+@RequestMapping("/api/v1/common-code-groups")
 class CommonCodeGroupController(
     private val commonCodeService: CommonCodeService,
 ) {

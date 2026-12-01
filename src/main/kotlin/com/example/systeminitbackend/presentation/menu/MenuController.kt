@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController
 
 @Tag(name = "Menu", description = "메뉴")
 @RestController
-@RequestMapping("/api/menus")
+@RequestMapping("/api/v1/menus")
 class MenuController(
     private val menuService: MenuService,
 ) {

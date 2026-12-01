@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController
 
 @Tag(name = "CommonCode", description = "공통코드")
 @RestController
-@RequestMapping("/api/common-codes")
+@RequestMapping("/api/v1/common-codes")
 class CommonCodeController(
     private val commonCodeService: CommonCodeService,
 ) {

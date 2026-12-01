@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController
 
 @Tag(name = "AccountMenu", description = "계정별 메뉴 권한")
 @RestController
-@RequestMapping("/api/account-menus")
+@RequestMapping("/api/v1/account-menus")
 class AccountMenuController(
     private val accountMenuService: AccountMenuService,
 ) {
