@@ -26,6 +26,9 @@ class AccountMenuService(
     ): AccountMenu {
         accountService.getById(accountId)
         menuService.getById(menuId)
+        require(!accountMenuRepository.existsByAccountIdAndMenuId(accountId, menuId)) {
+            "이미 등록된 계정 메뉴 권한입니다. accountId=$accountId, menuId=$menuId"
+        }
         val accountMenu = AccountMenu(
             accountId = accountId,
             menuId = menuId,

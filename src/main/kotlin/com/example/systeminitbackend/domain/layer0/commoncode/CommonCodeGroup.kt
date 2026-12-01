@@ -22,7 +22,7 @@ class CommonCodeGroup(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null
 
-    @Column(nullable = false, unique = true, length = 50, updatable = false)
+    @Column(nullable = false, length = 50, updatable = false)
     var code: String = code
         protected set
 

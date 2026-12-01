@@ -24,6 +24,7 @@ class MenuService(
         scope: MenuScope,
         enabled: Boolean,
     ): Menu {
+        require(!menuRepository.existsByCode(code)) { "이미 사용 중인 메뉴 코드입니다. code=$code" }
         parentId?.let(::getById)
         val menu = Menu(
             parentId = parentId,

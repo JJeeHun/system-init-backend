@@ -32,7 +32,7 @@ class Menu(
     var parentId: Long? = parentId
         protected set
 
-    @Column(nullable = false, unique = true, length = 50, updatable = false)
+    @Column(nullable = false, length = 50, updatable = false)
     var code: String = code
         protected set
 

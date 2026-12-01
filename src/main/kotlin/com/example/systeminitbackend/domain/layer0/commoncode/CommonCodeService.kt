@@ -20,6 +20,7 @@ class CommonCodeService(
         sortOrder: Int,
         enabled: Boolean,
     ): CommonCodeGroup {
+        require(!commonCodeGroupRepository.existsByCode(code)) { "이미 사용 중인 공통코드 그룹 코드입니다. code=$code" }
         val group = CommonCodeGroup(
             code = code,
             name = name,
@@ -60,6 +61,9 @@ class CommonCodeService(
         enabled: Boolean,
     ): CommonCode {
         getGroupById(groupId)
+        require(!commonCodeRepository.existsByGroupIdAndCode(groupId, code)) {
+            "이미 사용 중인 공통코드입니다. groupId=$groupId, code=$code"
+        }
         val commonCode = CommonCode(
             groupId = groupId,
             code = code,
