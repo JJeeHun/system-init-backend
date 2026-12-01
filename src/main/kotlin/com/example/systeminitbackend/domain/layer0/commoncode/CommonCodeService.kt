@@ -31,12 +31,12 @@ class CommonCodeService(
     }
 
     fun getGroupById(id: Long): CommonCodeGroup =
-        commonCodeGroupRepository.findByIdAndDeletedFalse(id)
+        commonCodeGroupRepository.findById(id)
             ?: throw NoSuchElementException("공통코드 그룹을 찾을 수 없습니다. id=$id")
 
-    fun getAllGroups(pageable: Pageable): Slice<CommonCodeGroup> = commonCodeGroupRepository.findAllByDeletedFalse(pageable)
+    fun getAllGroups(pageable: Pageable): Slice<CommonCodeGroup> = commonCodeGroupRepository.findAll(pageable)
 
-    fun countGroups(): Long = commonCodeGroupRepository.countByDeletedFalse()
+    fun countGroups(): Long = commonCodeGroupRepository.count()
 
     @Transactional
     fun updateGroup(id: Long, name: String, description: String?, sortOrder: Int, enabled: Boolean): CommonCodeGroup {
@@ -72,12 +72,12 @@ class CommonCodeService(
     }
 
     fun getCodeById(id: Long): CommonCode =
-        commonCodeRepository.findByIdAndDeletedFalse(id)
+        commonCodeRepository.findById(id)
             ?: throw NoSuchElementException("공통코드를 찾을 수 없습니다. id=$id")
 
-    fun getAllCodes(pageable: Pageable): Slice<CommonCode> = commonCodeRepository.findAllByDeletedFalse(pageable)
+    fun getAllCodes(pageable: Pageable): Slice<CommonCode> = commonCodeRepository.findAll(pageable)
 
-    fun countCodes(): Long = commonCodeRepository.countByDeletedFalse()
+    fun countCodes(): Long = commonCodeRepository.count()
 
     @Transactional
     fun updateCode(id: Long, name: String, description: String?, sortOrder: Int, enabled: Boolean): CommonCode {

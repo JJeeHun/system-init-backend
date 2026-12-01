@@ -34,11 +34,11 @@ class AccountService(
     }
 
     fun getById(id: Long): Account =
-        accountRepository.findByIdAndDeletedFalse(id) ?: throw NoSuchElementException("계정을 찾을 수 없습니다. id=$id")
+        accountRepository.findById(id) ?: throw NoSuchElementException("계정을 찾을 수 없습니다. id=$id")
 
-    fun getAll(pageable: Pageable): Slice<Account> = accountRepository.findAllByDeletedFalse(pageable)
+    fun getAll(pageable: Pageable): Slice<Account> = accountRepository.findAll(pageable)
 
-    fun count(): Long = accountRepository.countByDeletedFalse()
+    fun count(): Long = accountRepository.count()
 
     @Transactional
     fun updateProfile(id: Long, name: String, email: String, centerCode: String?): Account {

@@ -8,8 +8,10 @@ import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import org.hibernate.annotations.SQLRestriction
 
 @Entity
+@SQLRestriction("deleted = false")
 class Menu(
     parentId: Long?,
     code: String,

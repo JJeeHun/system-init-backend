@@ -38,12 +38,12 @@ class AccountMenuService(
     }
 
     fun getById(id: Long): AccountMenu =
-        accountMenuRepository.findByIdAndDeletedFalse(id)
+        accountMenuRepository.findById(id)
             ?: throw NoSuchElementException("계정 메뉴 권한을 찾을 수 없습니다. id=$id")
 
-    fun getAll(pageable: Pageable): Slice<AccountMenu> = accountMenuRepository.findAllByDeletedFalse(pageable)
+    fun getAll(pageable: Pageable): Slice<AccountMenu> = accountMenuRepository.findAll(pageable)
 
-    fun count(): Long = accountMenuRepository.countByDeletedFalse()
+    fun count(): Long = accountMenuRepository.count()
 
     @Transactional
     fun changePermissions(

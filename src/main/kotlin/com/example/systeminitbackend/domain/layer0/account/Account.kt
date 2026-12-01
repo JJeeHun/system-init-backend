@@ -6,8 +6,10 @@ import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import org.hibernate.annotations.SQLRestriction
 
 @Entity
+@SQLRestriction("deleted = false")
 class Account private constructor(
     loginId: String,
     password: String,

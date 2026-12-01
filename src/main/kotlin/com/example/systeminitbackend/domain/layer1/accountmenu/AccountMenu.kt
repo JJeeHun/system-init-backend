@@ -8,8 +8,10 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
+import org.hibernate.annotations.SQLRestriction
 
 @Entity
+@SQLRestriction("deleted = false")
 @Table(uniqueConstraints = [UniqueConstraint(columnNames = ["account_id", "menu_id"])])
 class AccountMenu(
     accountId: Long,

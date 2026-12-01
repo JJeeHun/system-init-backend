@@ -26,12 +26,12 @@ class NotificationService(
     }
 
     fun getById(id: Long): Notification =
-        notificationRepository.findByIdAndDeletedFalse(id)
+        notificationRepository.findById(id)
             ?: throw NoSuchElementException("알림을 찾을 수 없습니다. id=$id")
 
-    fun getAll(pageable: Pageable): Slice<Notification> = notificationRepository.findAllByDeletedFalse(pageable)
+    fun getAll(pageable: Pageable): Slice<Notification> = notificationRepository.findAll(pageable)
 
-    fun count(): Long = notificationRepository.countByDeletedFalse()
+    fun count(): Long = notificationRepository.count()
 
     @Transactional
     fun markAsRead(id: Long): Notification {

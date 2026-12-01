@@ -41,11 +41,11 @@ class MenuService(
     }
 
     fun getById(id: Long): Menu =
-        menuRepository.findByIdAndDeletedFalse(id) ?: throw NoSuchElementException("메뉴를 찾을 수 없습니다. id=$id")
+        menuRepository.findById(id) ?: throw NoSuchElementException("메뉴를 찾을 수 없습니다. id=$id")
 
-    fun getAll(pageable: Pageable): Slice<Menu> = menuRepository.findAllByDeletedFalse(pageable)
+    fun getAll(pageable: Pageable): Slice<Menu> = menuRepository.findAll(pageable)
 
-    fun count(): Long = menuRepository.countByDeletedFalse()
+    fun count(): Long = menuRepository.count()
 
     @Transactional
     fun update(
