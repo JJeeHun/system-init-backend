@@ -1,4 +1,4 @@
-package com.example.systeminitbackend.system.domain.layer1.permissiongrouppermission
+package com.example.systeminitbackend.system.domain.layer1.menupermission
 
 import com.example.systeminitbackend.system.domain.common.BaseEntity
 import jakarta.persistence.Column
@@ -10,8 +10,8 @@ import org.hibernate.annotations.SQLRestriction
 
 @Entity
 @SQLRestriction("deleted = false")
-class PermissionGroupPermission(
-    permissionGroupId: Long,
+class MenuPermission(
+    menuId: Long,
     permissionId: Long,
 ) : BaseEntity() {
 
@@ -20,7 +20,7 @@ class PermissionGroupPermission(
     val id: Long? = null
 
     @Column(nullable = false, updatable = false)
-    var permissionGroupId: Long = permissionGroupId
+    var menuId: Long = menuId
         protected set
 
     @Column(nullable = false, updatable = false)

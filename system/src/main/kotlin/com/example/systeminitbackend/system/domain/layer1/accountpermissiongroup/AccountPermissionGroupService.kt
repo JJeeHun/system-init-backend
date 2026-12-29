@@ -42,4 +42,14 @@ class AccountPermissionGroupService(
     fun delete(id: Long) {
         getById(id).delete()
     }
+
+    @Transactional
+    fun deleteAllByAccountId(accountId: Long) {
+        accountPermissionGroupRepository.findAllByAccountId(accountId).forEach { it.delete() }
+    }
+
+    @Transactional
+    fun deleteAllByPermissionGroupId(permissionGroupId: Long) {
+        accountPermissionGroupRepository.findAllByPermissionGroupId(permissionGroupId).forEach { it.delete() }
+    }
 }

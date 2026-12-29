@@ -3,6 +3,7 @@ package com.example.systeminitbackend.system.domain.layer0.permission
 import com.example.systeminitbackend.system.domain.common.BaseEntity
 import com.example.systeminitbackend.system.domain.common.requireDomain
 import jakarta.persistence.Column
+import jakarta.persistence.Embedded
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
@@ -18,11 +19,7 @@ import org.hibernate.annotations.SQLRestriction
 class Permission(
     name: String,
     pathSegment: String,
-    canGet: Boolean,
-    canPost: Boolean,
-    canPut: Boolean,
-    canPatch: Boolean,
-    canDelete: Boolean,
+    allowedHttpMethods: AllowedHttpMethods,
     enabled: Boolean,
 ) : BaseEntity() {
 
@@ -46,24 +43,8 @@ class Permission(
     var pathSegment: String = pathSegment
         protected set
 
-    @Column(nullable = false)
-    var canGet: Boolean = canGet
-        protected set
-
-    @Column(nullable = false)
-    var canPost: Boolean = canPost
-        protected set
-
-    @Column(nullable = false)
-    var canPut: Boolean = canPut
-        protected set
-
-    @Column(nullable = false)
-    var canPatch: Boolean = canPatch
-        protected set
-
-    @Column(nullable = false)
-    var canDelete: Boolean = canDelete
+    @Embedded
+    var allowedHttpMethods: AllowedHttpMethods = allowedHttpMethods
         protected set
 
     @Column(nullable = false)
@@ -86,20 +67,12 @@ class Permission(
 
     fun update(
         name: String,
-        canGet: Boolean,
-        canPost: Boolean,
-        canPut: Boolean,
-        canPatch: Boolean,
-        canDelete: Boolean,
+        allowedHttpMethods: AllowedHttpMethods,
         enabled: Boolean,
     ) {
         validate(name)
         this.name = name
-        this.canGet = canGet
-        this.canPost = canPost
-        this.canPut = canPut
-        this.canPatch = canPatch
-        this.canDelete = canDelete
+        this.allowedHttpMethods = allowedHttpMethods
         this.enabled = enabled
     }
 

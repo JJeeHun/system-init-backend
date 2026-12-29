@@ -15,21 +15,13 @@ class PermissionService(
         parentId: Long?,
         name: String,
         pathSegment: String,
-        canGet: Boolean,
-        canPost: Boolean,
-        canPut: Boolean,
-        canPatch: Boolean,
-        canDelete: Boolean,
+        allowedHttpMethods: AllowedHttpMethods,
         enabled: Boolean,
     ): Permission {
         val permission = Permission(
             name = name,
             pathSegment = pathSegment,
-            canGet = canGet,
-            canPost = canPost,
-            canPut = canPut,
-            canPatch = canPatch,
-            canDelete = canDelete,
+            allowedHttpMethods = allowedHttpMethods,
             enabled = enabled,
         )
         val parent = parentId?.let(::getById)
@@ -44,21 +36,13 @@ class PermissionService(
     fun update(
         id: Long,
         name: String,
-        canGet: Boolean,
-        canPost: Boolean,
-        canPut: Boolean,
-        canPatch: Boolean,
-        canDelete: Boolean,
+        allowedHttpMethods: AllowedHttpMethods,
         enabled: Boolean,
     ): Permission {
         val permission = getById(id)
         permission.update(
             name = name,
-            canGet = canGet,
-            canPost = canPost,
-            canPut = canPut,
-            canPatch = canPatch,
-            canDelete = canDelete,
+            allowedHttpMethods = allowedHttpMethods,
             enabled = enabled,
         )
         return permission
@@ -75,7 +59,7 @@ class PermissionService(
     }
 
     @Transactional
-    fun delete(id: Long) {
+    internal fun delete(id: Long) {
         getById(id).delete()
     }
 

@@ -3,13 +3,14 @@ package com.example.systeminitbackend.system.domain.layer1
 import com.example.systeminitbackend.system.createFixture
 import com.example.systeminitbackend.system.domain.common.DomainException
 import com.example.systeminitbackend.system.domain.layer0.account.AccountService
+import com.example.systeminitbackend.system.domain.layer0.menu.MenuAccess
 import com.example.systeminitbackend.system.domain.layer0.menu.MenuService
 import com.example.systeminitbackend.system.domain.layer0.permission.PermissionService
 import com.example.systeminitbackend.system.domain.layer0.permissiongroup.PermissionGroupService
-import com.example.systeminitbackend.system.domain.layer1.accountpermission.AccountPermissionService
+import com.example.systeminitbackend.system.domain.layer1.accountmenu.AccountMenuService
 import com.example.systeminitbackend.system.domain.layer1.accountpermissiongroup.AccountPermissionGroupService
+import com.example.systeminitbackend.system.domain.layer1.menupermission.MenuPermissionService
 import com.example.systeminitbackend.system.domain.layer1.permissiongroupmenu.PermissionGroupMenuService
-import com.example.systeminitbackend.system.domain.layer1.permissiongrouppermission.PermissionGroupPermissionService
 import com.example.systeminitbackend.system.registerFixture
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
@@ -25,9 +26,9 @@ class MappingServiceTest @Autowired constructor(
     private val permissionService: PermissionService,
     private val permissionGroupService: PermissionGroupService,
     private val menuService: MenuService,
-    private val accountPermissionService: AccountPermissionService,
+    private val accountMenuService: AccountMenuService,
     private val accountPermissionGroupService: AccountPermissionGroupService,
-    private val permissionGroupPermissionService: PermissionGroupPermissionService,
+    private val menuPermissionService: MenuPermissionService,
     private val permissionGroupMenuService: PermissionGroupMenuService,
 ) {
 
@@ -44,43 +45,48 @@ class MappingServiceTest @Autowired constructor(
     }
 
     @Test
-    fun `사용자-권한은 중복 등록할 수 없고 삭제 후에는 새로 등록된다`() {
+    fun `사용자-메뉴는 중복 등록할 수 없고 삭제 후에는 새로 등록된다`() {
         val accountId = accountService.registerFixture().id!!
-        val permissionId = permissionService.createFixture().id!!
-        val mapping = accountPermissionService.create(accountId, permissionId)
+        val menuId = menuService.createFixture().id!!
+        val mapping = accountMenuService.create(accountId, menuId, MenuAccess(true, true, true, true))
 
-        assertFailsWith<DomainException> { accountPermissionService.create(accountId, permissionId) }
+        assertFailsWith<DomainException> {
+            accountMenuService.create(accountId, menuId, MenuAccess(true, true, true, true))
+        }
 
-        accountPermissionService.delete(mapping.id!!)
-        assertNotEquals(mapping.id, accountPermissionService.create(accountId, permissionId).id)
+        accountMenuService.delete(mapping.id!!)
+        assertNotEquals(
+            mapping.id,
+            accountMenuService.create(accountId, menuId, MenuAccess(true, true, true, true)).id,
+        )
     }
 
     @Test
-    fun `권한그룹-권한은 중복 등록할 수 없고 삭제 후에는 새로 등록된다`() {
-        val permissionGroupId = permissionGroupService.createFixture().id!!
+    fun `메뉴-권한은 중복 등록할 수 없고 삭제 후에는 새로 등록된다`() {
+        val menuId = menuService.createFixture().id!!
         val permissionId = permissionService.createFixture().id!!
-        val mapping = permissionGroupPermissionService.create(permissionGroupId, permissionId)
+        val mapping = menuPermissionService.create(menuId, permissionId)
 
-        assertFailsWith<DomainException> { permissionGroupPermissionService.create(permissionGroupId, permissionId) }
+        assertFailsWith<DomainException> { menuPermissionService.create(menuId, permissionId) }
 
-        permissionGroupPermissionService.delete(mapping.id!!)
-        assertNotEquals(mapping.id, permissionGroupPermissionService.create(permissionGroupId, permissionId).id)
+        menuPermissionService.delete(mapping.id!!)
+        assertNotEquals(mapping.id, menuPermissionService.create(menuId, permissionId).id)
     }
 
     @Test
     fun `권한그룹-메뉴는 중복 등록할 수 없고 삭제 후에는 새로 등록된다`() {
         val permissionGroupId = permissionGroupService.createFixture().id!!
         val menuId = menuService.createFixture().id!!
-        val mapping = permissionGroupMenuService.create(permissionGroupId, menuId, true, false, false, false)
+        val mapping = permissionGroupMenuService.create(permissionGroupId, menuId, MenuAccess(true, false, false, false))
 
         assertFailsWith<DomainException> {
-            permissionGroupMenuService.create(permissionGroupId, menuId, true, false, false, false)
+            permissionGroupMenuService.create(permissionGroupId, menuId, MenuAccess(true, false, false, false))
         }
 
         permissionGroupMenuService.delete(mapping.id!!)
         assertNotEquals(
             mapping.id,
-            permissionGroupMenuService.create(permissionGroupId, menuId, true, false, false, false).id,
+            permissionGroupMenuService.create(permissionGroupId, menuId, MenuAccess(true, false, false, false)).id,
         )
     }
 }

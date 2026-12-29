@@ -4,6 +4,7 @@ import com.example.systeminitbackend.presentation.common.CountResult
 import com.example.systeminitbackend.presentation.common.SliceResult
 import com.example.systeminitbackend.presentation.common.withIdTiebreaker
 import com.example.systeminitbackend.query.account.AccountQueryRepository
+import com.example.systeminitbackend.system.application.account.AccountFacade
 import com.example.systeminitbackend.system.domain.layer0.account.AccountService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/v1/accounts")
 class AccountController(
     private val accountService: AccountService,
+    private val accountFacade: AccountFacade,
     private val accountQueryRepository: AccountQueryRepository,
 ) {
 
@@ -72,6 +74,6 @@ class AccountController(
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(@PathVariable id: Long) {
-        accountService.delete(id)
+        accountFacade.delete(id)
     }
 }

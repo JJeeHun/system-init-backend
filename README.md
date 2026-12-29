@@ -12,9 +12,9 @@
 | 0 | 시스템 설정(SystemSetting) | API 미구현 |
 | 0 | 파일(StoredFile) | API 미구현 |
 | 1 | 사용자-권한그룹(AccountPermissionGroup) | API 미구현 |
-| 1 | 사용자-권한(AccountPermission) | API 미구현 |
-| 1 | 권한그룹-권한(PermissionGroupPermission) | API 미구현 |
+| 1 | 사용자-메뉴(AccountMenu) | API 미구현 |
 | 1 | 권한그룹-메뉴(PermissionGroupMenu) | API 미구현 |
+| 1 | 메뉴-권한(MenuPermission) | API 미구현 |
 | 1 | 알림(Notification) | 완료 |
 
 - 계정의 역할은 엔티티가 아니라 `Role` enum(`DEVELOPER`, `ADMIN`, `USER`)이고 `Account.role` 필드로 둔다.
@@ -24,7 +24,7 @@
 | 모듈 | 패키지 | 내용 |
 |---|---|---|
 | `api` | `com.example.systeminitbackend` | 실행 진입점(bootJar), `config`, `presentation`, `query`, `infrastructure` |
-| `system` | `com.example.systeminitbackend.system` | 시스템 도메인(`domain`) |
+| `system` | `com.example.systeminitbackend.system` | 시스템 도메인(`domain`), 도메인 조합(`application`) |
 
 - `system`이 요구하는 구현체(`PasswordEncoder` 등)는 `api`의 `config`에서 `@Bean`으로 등록한다. `system` 모듈 테스트는 테스트 설정에서 구현체를 따로 넣는다.
 
@@ -49,6 +49,19 @@ domain: layer1 Service → layer0 Service (역방향 금지)
 - 도메인이 원래 의존하는 관계(예: PermissionGroupMenu → PermissionGroup, Menu)는 서비스가 직접 의존한다.
 - 파사드는 컨트롤러 기준으로 여러 서비스 조합이나 락 처리가 필요할 때만 application에 둔다.
 
+## 삭제와 매핑 정리
+
+- 계정·메뉴·권한·권한그룹을 삭제하면 그 엔티티를 참조하는 매핑도 같은 트랜잭션에서 소프트 삭제한다.
+- 이 처리는 system 모듈 `application/{도메인}/{엔티티}Facade.delete()`가 맡는다. layer0 서비스는 layer1을 호출할 수 없기 때문이다.
+- layer0 서비스의 `delete()`는 `internal`이다. api 모듈은 파사드의 `delete()`만 호출할 수 있다.
+
+| 삭제 대상 | 함께 삭제하는 매핑 |
+|---|---|
+| 계정 | 사용자-권한그룹, 사용자-메뉴 |
+| 메뉴 | 권한그룹-메뉴, 사용자-메뉴, 메뉴-권한 |
+| 권한 | 메뉴-권한 |
+| 권한그룹 | 사용자-권한그룹, 권한그룹-메뉴 |
+
 ## 연관관계
 
 - 엔티티 간 JPA 연관관계(`@ManyToOne` 등)는 쓰지 않는다. 다른 엔티티는 id(`accountId`, `menuId` 등)로만 참조한다.
@@ -69,6 +82,21 @@ domain: layer1 Service → layer0 Service (역방향 금지)
 - 같은 부모 아래에서 경로 조각은 중복될 수 없다. root끼리는 서비스가 조회로 검사한다.
 - 경로는 버전 prefix(`/api/v1`) 없이 저장한다. 권한 체크는 요청 URI에서 `^/api/v\d+`를 떼어 낸 경로로 비교한다.
 - `fullPath`는 지연 로딩으로 계산하므로 DB 세션 안에서 읽는다.
+
+## 권한 체크
+
+- 권한은 메뉴 단위로 준다. 권한(API)은 메뉴에 연결하고(메뉴-권한), 사용자는 메뉴를 통해서만 권한을 받는다.
+- 권한그룹은 메뉴와 메뉴별 CRUD(`canView`·`canCreate`·`canUpdate`·`canDelete`)의 묶음이다(권한그룹-메뉴). 사용자에게 권한그룹을 배정한다(사용자-권한그룹).
+- 사용자-메뉴는 사용자별 예외다. 사용자-메뉴에 그 메뉴 행이 있으면 그 행의 CRUD만 쓰고 권한그룹은 보지 않는다. 행이 없으면 사용자에게 배정된 권한그룹들의 CRUD를 합집합(OR)으로 계산한다.
+  - 메뉴 추가: CRUD를 켠 행을 넣는다. 예: 권한그룹 없이 메뉴 하나만 쓰는 게스트 계정
+  - 메뉴 빼기: CRUD를 모두 `false`로 둔 행을 넣는다.
+- 체크 순서
+  1. 요청 URI(버전 prefix 제외)로 권한(API)을 찾는다.
+  2. 그 권한이 연결된 메뉴들을 찾는다.
+  3. 메뉴마다 위 규칙으로 사용자의 CRUD를 계산한다.
+  4. HTTP 메서드를 CRUD에 대응시켜 판정한다. `GET`=조회, `POST`=생성, `PUT`·`PATCH`=수정, `DELETE`=삭제. 메뉴 중 하나라도 허용하면 통과한다.
+- 권한으로 등록하지 않은 API(로그인, 내 정보, 공통 조회 등)는 로그인 여부만 확인한다.
+- 여러 메뉴에서 같이 쓰는 API는 메뉴-권한을 메뉴마다 연결한다.
 
 ## 트랜잭션
 

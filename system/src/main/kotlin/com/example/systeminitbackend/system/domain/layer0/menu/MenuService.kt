@@ -71,7 +71,7 @@ class MenuService(
     }
 
     @Transactional
-    fun delete(id: Long) {
+    internal fun delete(id: Long) {
         getById(id).delete()
     }
 }

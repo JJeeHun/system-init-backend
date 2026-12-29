@@ -1,7 +1,9 @@
-package com.example.systeminitbackend.system.domain.layer1.accountpermission
+package com.example.systeminitbackend.system.domain.layer1.accountmenu
 
 import com.example.systeminitbackend.system.domain.common.BaseEntity
+import com.example.systeminitbackend.system.domain.layer0.menu.MenuAccess
 import jakarta.persistence.Column
+import jakarta.persistence.Embedded
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
@@ -10,9 +12,10 @@ import org.hibernate.annotations.SQLRestriction
 
 @Entity
 @SQLRestriction("deleted = false")
-class AccountPermission(
+class AccountMenu(
     accountId: Long,
-    permissionId: Long,
+    menuId: Long,
+    access: MenuAccess,
 ) : BaseEntity() {
 
     @Id
@@ -24,6 +27,14 @@ class AccountPermission(
         protected set
 
     @Column(nullable = false, updatable = false)
-    var permissionId: Long = permissionId
+    var menuId: Long = menuId
         protected set
+
+    @Embedded
+    var access: MenuAccess = access
+        protected set
+
+    fun changeAccess(access: MenuAccess) {
+        this.access = access
+    }
 }

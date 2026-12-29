@@ -4,6 +4,7 @@ import com.example.systeminitbackend.presentation.common.CountResult
 import com.example.systeminitbackend.presentation.common.SliceResult
 import com.example.systeminitbackend.presentation.common.withIdTiebreaker
 import com.example.systeminitbackend.query.menu.MenuQueryRepository
+import com.example.systeminitbackend.system.application.menu.MenuFacade
 import com.example.systeminitbackend.system.domain.layer0.menu.MenuService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/v1/menus")
 class MenuController(
     private val menuService: MenuService,
+    private val menuFacade: MenuFacade,
     private val menuQueryRepository: MenuQueryRepository,
 ) {
 
@@ -88,6 +90,6 @@ class MenuController(
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(@PathVariable id: Long) {
-        menuService.delete(id)
+        menuFacade.delete(id)
     }
 }

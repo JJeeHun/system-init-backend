@@ -1,7 +1,9 @@
 package com.example.systeminitbackend.system.domain.layer1.permissiongroupmenu
 
 import com.example.systeminitbackend.system.domain.common.BaseEntity
+import com.example.systeminitbackend.system.domain.layer0.menu.MenuAccess
 import jakarta.persistence.Column
+import jakarta.persistence.Embedded
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
@@ -13,10 +15,7 @@ import org.hibernate.annotations.SQLRestriction
 class PermissionGroupMenu(
     permissionGroupId: Long,
     menuId: Long,
-    canView: Boolean,
-    canCreate: Boolean,
-    canUpdate: Boolean,
-    canDelete: Boolean,
+    access: MenuAccess,
 ) : BaseEntity() {
 
     @Id
@@ -31,26 +30,11 @@ class PermissionGroupMenu(
     var menuId: Long = menuId
         protected set
 
-    @Column(nullable = false)
-    var canView: Boolean = canView
+    @Embedded
+    var access: MenuAccess = access
         protected set
 
-    @Column(nullable = false)
-    var canCreate: Boolean = canCreate
-        protected set
-
-    @Column(nullable = false)
-    var canUpdate: Boolean = canUpdate
-        protected set
-
-    @Column(nullable = false)
-    var canDelete: Boolean = canDelete
-        protected set
-
-    fun changePermissions(canView: Boolean, canCreate: Boolean, canUpdate: Boolean, canDelete: Boolean) {
-        this.canView = canView
-        this.canCreate = canCreate
-        this.canUpdate = canUpdate
-        this.canDelete = canDelete
+    fun changeAccess(access: MenuAccess) {
+        this.access = access
     }
 }
