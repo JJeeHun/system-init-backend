@@ -15,6 +15,19 @@
 | 1 | 감사로그(AuditLog) | 보류 |
 | 1 | 알림(Notification) | 완료 |
 
+## 모듈
+
+| 모듈 | 패키지 | 내용 |
+|---|---|---|
+| `api` | `com.example.systeminitbackend` | 실행 진입점(bootJar), `config`, `presentation`, `infrastructure` |
+| `system` | `com.example.systeminitbackend.system` | 시스템 도메인(`domain`) |
+
+- `system`이 요구하는 구현체(`PasswordEncoder` 등)는 `api`의 `config`에서 `@Bean`으로 등록한다. `system` 모듈 테스트는 테스트 설정에서 구현체를 따로 넣는다.
+
+- 의존 방향은 `api → system`이다. `system`은 `api`를 참조할 수 없다.
+- 모든 모듈은 `com.example.systeminitbackend` 아래에 패키지를 둔다. 이 패키지 밖에 두면 컴포넌트·엔티티·Repository 스캔에서 빠진다.
+- 모듈 공통 빌드 설정(Kotlin, JPA allOpen, Spring BOM)은 `buildSrc`의 `kotlin-spring-conventions` 플러그인에 있다. 새 모듈은 이 플러그인을 적용한다.
+
 ## 계층 구조
 
 ```
@@ -68,7 +81,7 @@ domain: layer1 Service → layer0 Service (역방향 금지)
 
 ## Repository
 
-- `JpaRepository` 대신 `domain/common/BaseRepository`를 상속한다.
+- `JpaRepository` 대신 `system/domain/common/BaseRepository`를 상속한다.
 - `BaseRepository`는 `save`, `findById`(nullable 반환), `findAll(Pageable): Slice`, `count`만 제공한다. 필요 없는 메서드는 노출하지 않는다.
 - 도메인별로 필요한 메서드(`exists...` 등)만 추가로 선언한다.
 - 기본 메서드가 다 필요하지 않은 도메인은 `Repository<T, Long>`을 직접 상속한다.
