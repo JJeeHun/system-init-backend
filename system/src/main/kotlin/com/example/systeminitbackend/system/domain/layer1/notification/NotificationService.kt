@@ -1,8 +1,6 @@
 package com.example.systeminitbackend.system.domain.layer1.notification
 
 import com.example.systeminitbackend.system.domain.layer0.account.AccountService
-import org.springframework.data.domain.Pageable
-import org.springframework.data.domain.Slice
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -27,11 +25,7 @@ class NotificationService(
 
     fun getById(id: Long): Notification =
         notificationRepository.findById(id)
-            ?: throw NoSuchElementException("알림을 찾을 수 없습니다. id=$id")
-
-    fun getAll(pageable: Pageable): Slice<Notification> = notificationRepository.findAll(pageable)
-
-    fun count(): Long = notificationRepository.count()
+            ?: throw NoSuchElementException("system.notification.notFound")
 
     @Transactional
     fun markAsRead(id: Long): Notification {

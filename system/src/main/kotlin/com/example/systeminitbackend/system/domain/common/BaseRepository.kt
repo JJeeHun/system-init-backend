@@ -1,7 +1,5 @@
 package com.example.systeminitbackend.system.domain.common
 
-import org.springframework.data.domain.Pageable
-import org.springframework.data.domain.Slice
 import org.springframework.data.repository.NoRepositoryBean
 import org.springframework.data.repository.Repository
 
@@ -14,8 +12,4 @@ interface BaseRepository<T : BaseEntity> : Repository<T, Long> {
     fun save(entity: T): T
 
     fun findById(id: Long): T?
-
-    fun findAll(pageable: Pageable): Slice<T>
-
-    fun count(): Long
 }

@@ -1,13 +1,14 @@
 package com.example.systeminitbackend.system.domain.layer1.notification
 
 import com.example.systeminitbackend.system.domain.common.BaseEntity
+import com.example.systeminitbackend.system.domain.common.requireDomain
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
-import org.hibernate.annotations.SQLRestriction
 import java.time.LocalDateTime
+import org.hibernate.annotations.SQLRestriction
 
 @Entity
 @SQLRestriction("deleted = false")
@@ -46,8 +47,8 @@ class Notification(
         protected set
 
     init {
-        require(title.isNotBlank()) { "알림 제목은 필수입니다." }
-        require(content.isNotBlank()) { "알림 내용은 필수입니다." }
+        requireDomain(title.isNotBlank(), "system.notification.title.required")
+        requireDomain(content.isNotBlank(), "system.notification.content.required")
     }
 
     fun markAsRead() {

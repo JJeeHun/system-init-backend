@@ -1,8 +1,11 @@
 package com.example.systeminitbackend.system.domain.layer0.account
 
 import com.example.systeminitbackend.system.domain.common.BaseEntity
+import com.example.systeminitbackend.system.domain.common.requireDomain
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
@@ -16,6 +19,7 @@ class Account private constructor(
     name: String,
     email: String,
     centerCode: String?,
+    role: Role,
     enabled: Boolean,
 ) : BaseEntity() {
 
@@ -43,12 +47,17 @@ class Account private constructor(
     var centerCode: String? = centerCode
         protected set
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    var role: Role = role
+        protected set
+
     @Column(nullable = false)
     var enabled: Boolean = enabled
         protected set
 
     init {
-        require(loginId.isNotBlank()) { "로그인 ID는 필수입니다." }
+        requireDomain(loginId.isNotBlank(), "system.account.loginId.required")
         validateProfile(name, email, centerCode)
     }
 
@@ -59,21 +68,30 @@ class Account private constructor(
             name: String,
             email: String,
             centerCode: String?,
+            role: Role?,
             enabled: Boolean,
             passwordEncoder: PasswordEncoder,
         ): Account {
             validateRawPassword(rawPassword)
-            return Account(loginId, passwordEncoder.encode(rawPassword), name, email, centerCode, enabled)
+            return Account(
+                loginId,
+                passwordEncoder.encode(rawPassword),
+                name,
+                email,
+                centerCode,
+                role ?: Role.USER,
+                enabled,
+            )
         }
 
         private fun validateRawPassword(rawPassword: String) {
-            require(rawPassword.isNotBlank()) { "비밀번호는 필수입니다." }
+            requireDomain(rawPassword.isNotBlank(), "system.account.password.required")
         }
 
         private fun validateProfile(name: String, email: String, centerCode: String?) {
-            require(name.isNotBlank()) { "이름은 필수입니다." }
-            require(email.isNotBlank()) { "이메일은 필수입니다." }
-            require(centerCode == null || centerCode.isNotBlank()) { "센터 코드는 빈 값일 수 없습니다." }
+            requireDomain(name.isNotBlank(), "system.account.name.required")
+            requireDomain(email.isNotBlank(), "system.account.email.required")
+            requireDomain(centerCode == null || centerCode.isNotBlank(), "system.account.centerCode.blank")
         }
     }
 
@@ -91,6 +109,10 @@ class Account private constructor(
 
     fun matchesPassword(rawPassword: String, passwordEncoder: PasswordEncoder): Boolean =
         passwordEncoder.matches(rawPassword, this.password)
+
+    fun changeRole(role: Role) {
+        this.role = role
+    }
 
     fun enable() {
         this.enabled = true

@@ -1,17 +1,21 @@
 package com.example.systeminitbackend.system.domain.layer0.commoncode
 
 import com.example.systeminitbackend.system.domain.common.BaseEntity
+import com.example.systeminitbackend.system.domain.common.requireDomain
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.ManyToOne
 import org.hibernate.annotations.SQLRestriction
 
 @Entity
 @SQLRestriction("deleted = false")
-class CommonCode(
-    groupId: Long,
+class CommonCode internal constructor(
+    group: CommonCodeGroup,
     code: String,
     name: String,
     description: String?,
@@ -23,9 +27,12 @@ class CommonCode(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null
 
-    @Column(nullable = false, updatable = false)
-    var groupId: Long = groupId
-        protected set
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "group_id", nullable = false, updatable = false)
+    val group: CommonCodeGroup = group
+
+    val groupId: Long
+        get() = group.id!!
 
     @Column(nullable = false, length = 50, updatable = false)
     var code: String = code
@@ -48,7 +55,7 @@ class CommonCode(
         protected set
 
     init {
-        require(code.isNotBlank()) { "코드는 필수입니다." }
+        requireDomain(code.isNotBlank(), "system.commonCode.code.required")
         validate(name, sortOrder)
     }
 
@@ -61,7 +68,7 @@ class CommonCode(
     }
 
     private fun validate(name: String, sortOrder: Int) {
-        require(name.isNotBlank()) { "이름은 필수입니다." }
-        require(sortOrder >= 0) { "정렬 순서는 0 이상이어야 합니다." }
+        requireDomain(name.isNotBlank(), "system.commonCode.name.required")
+        requireDomain(sortOrder >= 0, "system.commonCode.sortOrder.negative")
     }
 }

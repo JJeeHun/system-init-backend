@@ -3,6 +3,7 @@ package com.example.systeminitbackend.presentation.notification
 import com.example.systeminitbackend.presentation.common.CountResult
 import com.example.systeminitbackend.presentation.common.SliceResult
 import com.example.systeminitbackend.presentation.common.withIdTiebreaker
+import com.example.systeminitbackend.query.notification.NotificationQueryRepository
 import com.example.systeminitbackend.system.domain.layer1.notification.NotificationService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/v1/notifications")
 class NotificationController(
     private val notificationService: NotificationService,
+    private val notificationQueryRepository: NotificationQueryRepository,
 ) {
 
     @Operation(summary = "알림 생성")
@@ -52,11 +54,11 @@ class NotificationController(
         @ParameterObject @PageableDefault(size = 20, sort = ["id"], direction = Sort.Direction.DESC)
         pageable: Pageable,
     ): SliceResult<NotificationResponse> =
-        SliceResult.from(notificationService.getAll(pageable.withIdTiebreaker()), NotificationResponse::from)
+        SliceResult.from(notificationQueryRepository.findAll(pageable.withIdTiebreaker()), NotificationResponse::from)
 
     @Operation(summary = "알림 전체 건수 조회")
     @GetMapping("/count")
-    fun count(): CountResult = CountResult(notificationService.count())
+    fun count(): CountResult = CountResult(notificationQueryRepository.count())
 
     @Operation(summary = "알림 읽음 처리")
     @PatchMapping("/{id}/read")

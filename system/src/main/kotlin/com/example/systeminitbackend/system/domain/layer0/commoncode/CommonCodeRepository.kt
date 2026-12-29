@@ -1,7 +1,7 @@
 package com.example.systeminitbackend.system.domain.layer0.commoncode
 
-import com.example.systeminitbackend.system.domain.common.BaseRepository
+import org.springframework.data.repository.Repository
 
-interface CommonCodeRepository : BaseRepository<CommonCode> {
-    fun existsByGroupIdAndCode(groupId: Long, code: String): Boolean
+interface CommonCodeRepository : Repository<CommonCode, Long> {
+    fun findById(id: Long): CommonCode?
 }

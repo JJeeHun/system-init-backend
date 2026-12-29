@@ -1,19 +1,23 @@
 package com.example.systeminitbackend.system.domain.layer0.menu
 
 import com.example.systeminitbackend.system.domain.common.BaseEntity
+import com.example.systeminitbackend.system.domain.common.requireDomain
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
+import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.ManyToOne
+import jakarta.persistence.OneToMany
 import org.hibernate.annotations.SQLRestriction
 
 @Entity
 @SQLRestriction("deleted = false")
 class Menu(
-    parentId: Long?,
     code: String,
     name: String,
     labelKey: String?,
@@ -29,8 +33,16 @@ class Menu(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null
 
-    var parentId: Long? = parentId
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id")
+    var parent: Menu? = null
         protected set
+
+    @OneToMany(mappedBy = "parent")
+    protected val children: MutableList<Menu> = mutableListOf()
+
+    val parentId: Long?
+        get() = parent?.id
 
     @Column(nullable = false, length = 50, updatable = false)
     var code: String = code
@@ -71,12 +83,17 @@ class Menu(
         protected set
 
     init {
-        require(code.isNotBlank()) { "메뉴 코드는 필수입니다." }
+        requireDomain(code.isNotBlank(), "system.menu.code.required")
         validate(name, sortOrder)
     }
 
+    fun addChild(child: Menu) {
+        child.parent = this
+        children.add(child)
+    }
+
     fun update(
-        parentId: Long?,
+        parent: Menu?,
         name: String,
         labelKey: String?,
         type: MenuType,
@@ -87,8 +104,10 @@ class Menu(
         enabled: Boolean,
     ) {
         validate(name, sortOrder)
-        validateParent(parentId)
-        this.parentId = parentId
+        requireDomain(parent == null || !parent.isSelfOrDescendantOf(this), "system.menu.parent.cycle")
+        this.parent?.children?.remove(this)
+        this.parent = parent
+        parent?.children?.add(this)
         this.name = name
         this.labelKey = labelKey
         this.type = type
@@ -100,12 +119,21 @@ class Menu(
     }
 
     private fun validate(name: String, sortOrder: Int) {
-        require(name.isNotBlank()) { "메뉴 이름은 필수입니다." }
-        require(sortOrder >= 0) { "정렬 순서는 0 이상이어야 합니다." }
+        requireDomain(name.isNotBlank(), "system.menu.name.required")
+        requireDomain(sortOrder >= 0, "system.menu.sortOrder.negative")
     }
 
-    // 하위 메뉴까지 포함한 순환 검사는 MenuService에서 한다.
-    private fun validateParent(parentId: Long?) {
-        require(parentId == null || parentId != id) { "자기 자신을 상위 메뉴로 지정할 수 없습니다." }
+    override fun delete() {
+        requireDomain(children.none { !it.deleted }, "system.menu.delete.hasChildren")
+        super.delete()
+    }
+
+    protected fun isSelfOrDescendantOf(ancestor: Menu): Boolean {
+        var current: Menu? = this
+        while (current != null) {
+            if (current.id == ancestor.id) return true
+            current = current.parent
+        }
+        return false
     }
 }

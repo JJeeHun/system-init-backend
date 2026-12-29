@@ -1,5 +1,6 @@
 package com.example.systeminitbackend.presentation.account
 
+import com.example.systeminitbackend.system.domain.layer0.account.Role
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
@@ -15,8 +16,9 @@ data class CreateAccountRequest(
     @field:NotBlank @field:Email @field:Size(max = 100)
     val email: String,
     @field:Size(max = 50)
-    @field:Pattern(regexp = ".*\\S.*", message = "센터 코드는 빈 값일 수 없습니다.")
+    @field:Pattern(regexp = ".*\\S.*", message = "{api.account.centerCode.blank}")
     val centerCode: String? = null,
+    val role: Role? = null,
     val enabled: Boolean = true,
 )
 
@@ -26,6 +28,6 @@ data class UpdateAccountRequest(
     @field:NotBlank @field:Email @field:Size(max = 100)
     val email: String,
     @field:Size(max = 50)
-    @field:Pattern(regexp = ".*\\S.*", message = "센터 코드는 빈 값일 수 없습니다.")
+    @field:Pattern(regexp = ".*\\S.*", message = "{api.account.centerCode.blank}")
     val centerCode: String? = null,
 )

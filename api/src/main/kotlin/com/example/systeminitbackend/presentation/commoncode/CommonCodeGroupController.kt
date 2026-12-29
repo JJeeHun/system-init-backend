@@ -3,6 +3,7 @@ package com.example.systeminitbackend.presentation.commoncode
 import com.example.systeminitbackend.presentation.common.CountResult
 import com.example.systeminitbackend.presentation.common.SliceResult
 import com.example.systeminitbackend.presentation.common.withIdTiebreaker
+import com.example.systeminitbackend.query.commoncode.CommonCodeGroupQueryRepository
 import com.example.systeminitbackend.system.domain.layer0.commoncode.CommonCodeService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/v1/common-code-groups")
 class CommonCodeGroupController(
     private val commonCodeService: CommonCodeService,
+    private val commonCodeGroupQueryRepository: CommonCodeGroupQueryRepository,
 ) {
 
     @Operation(summary = "공통코드 그룹 생성")
@@ -54,11 +56,11 @@ class CommonCodeGroupController(
         @ParameterObject @PageableDefault(size = 20, sort = ["id"], direction = Sort.Direction.DESC)
         pageable: Pageable,
     ): SliceResult<CommonCodeGroupResponse> =
-        SliceResult.from(commonCodeService.getAllGroups(pageable.withIdTiebreaker()), CommonCodeGroupResponse::from)
+        SliceResult.from(commonCodeGroupQueryRepository.findAll(pageable.withIdTiebreaker()), CommonCodeGroupResponse::from)
 
     @Operation(summary = "공통코드 그룹 전체 건수 조회")
     @GetMapping("/count")
-    fun count(): CountResult = CountResult(commonCodeService.countGroups())
+    fun count(): CountResult = CountResult(commonCodeGroupQueryRepository.count())
 
     @Operation(summary = "공통코드 그룹 수정")
     @PutMapping("/{id}")

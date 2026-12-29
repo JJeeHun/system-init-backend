@@ -3,6 +3,7 @@ package com.example.systeminitbackend.presentation.account
 import com.example.systeminitbackend.presentation.common.CountResult
 import com.example.systeminitbackend.presentation.common.SliceResult
 import com.example.systeminitbackend.presentation.common.withIdTiebreaker
+import com.example.systeminitbackend.query.account.AccountQueryRepository
 import com.example.systeminitbackend.system.domain.layer0.account.AccountService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/v1/accounts")
 class AccountController(
     private val accountService: AccountService,
+    private val accountQueryRepository: AccountQueryRepository,
 ) {
 
     @Operation(summary = "계정 생성")
@@ -40,6 +42,7 @@ class AccountController(
                 name = request.name,
                 email = request.email,
                 centerCode = request.centerCode,
+                role = request.role,
                 enabled = request.enabled,
             ),
         )
@@ -54,11 +57,11 @@ class AccountController(
         @ParameterObject @PageableDefault(size = 20, sort = ["id"], direction = Sort.Direction.DESC)
         pageable: Pageable,
     ): SliceResult<AccountResponse> =
-        SliceResult.from(accountService.getAll(pageable.withIdTiebreaker()), AccountResponse::from)
+        SliceResult.from(accountQueryRepository.findAll(pageable.withIdTiebreaker()), AccountResponse::from)
 
     @Operation(summary = "계정 전체 건수 조회")
     @GetMapping("/count")
-    fun count(): CountResult = CountResult(accountService.count())
+    fun count(): CountResult = CountResult(accountQueryRepository.count())
 
     @Operation(summary = "계정 프로필 수정")
     @PutMapping("/{id}")

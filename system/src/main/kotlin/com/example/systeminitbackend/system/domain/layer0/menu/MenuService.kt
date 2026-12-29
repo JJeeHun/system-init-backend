@@ -1,7 +1,6 @@
 package com.example.systeminitbackend.system.domain.layer0.menu
 
-import org.springframework.data.domain.Pageable
-import org.springframework.data.domain.Slice
+import com.example.systeminitbackend.system.domain.common.requireDomain
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -24,10 +23,8 @@ class MenuService(
         scope: MenuScope,
         enabled: Boolean,
     ): Menu {
-        require(!menuRepository.existsByCode(code)) { "이미 사용 중인 메뉴 코드입니다. code=$code" }
-        parentId?.let(::getById)
+        requireDomain(!menuRepository.existsByCode(code), "system.menu.code.duplicate", code)
         val menu = Menu(
-            parentId = parentId,
             code = code,
             name = name,
             labelKey = labelKey,
@@ -38,15 +35,12 @@ class MenuService(
             scope = scope,
             enabled = enabled,
         )
+        parentId?.let(::getById)?.addChild(menu)
         return menuRepository.save(menu)
     }
 
     fun getById(id: Long): Menu =
-        menuRepository.findById(id) ?: throw NoSuchElementException("메뉴를 찾을 수 없습니다. id=$id")
-
-    fun getAll(pageable: Pageable): Slice<Menu> = menuRepository.findAll(pageable)
-
-    fun count(): Long = menuRepository.count()
+        menuRepository.findById(id) ?: throw NoSuchElementException("system.menu.notFound")
 
     @Transactional
     fun update(
@@ -62,9 +56,8 @@ class MenuService(
         enabled: Boolean,
     ): Menu {
         val menu = getById(id)
-        validateParent(id, parentId)
         menu.update(
-            parentId = parentId,
+            parent = parentId?.let(::getById),
             name = name,
             labelKey = labelKey,
             type = type,
@@ -80,14 +73,5 @@ class MenuService(
     @Transactional
     fun delete(id: Long) {
         getById(id).delete()
-    }
-
-    // 상위 메뉴를 따라 올라가며 자기 자신이 나오면 트리가 순환한다.
-    private fun validateParent(id: Long, parentId: Long?) {
-        var ancestorId = parentId
-        while (ancestorId != null) {
-            require(ancestorId != id) { "자기 자신이나 하위 메뉴를 상위 메뉴로 지정할 수 없습니다." }
-            ancestorId = getById(ancestorId).parentId
-        }
     }
 }

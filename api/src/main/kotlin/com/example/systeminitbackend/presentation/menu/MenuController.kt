@@ -3,6 +3,7 @@ package com.example.systeminitbackend.presentation.menu
 import com.example.systeminitbackend.presentation.common.CountResult
 import com.example.systeminitbackend.presentation.common.SliceResult
 import com.example.systeminitbackend.presentation.common.withIdTiebreaker
+import com.example.systeminitbackend.query.menu.MenuQueryRepository
 import com.example.systeminitbackend.system.domain.layer0.menu.MenuService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/v1/menus")
 class MenuController(
     private val menuService: MenuService,
+    private val menuQueryRepository: MenuQueryRepository,
 ) {
 
     @Operation(summary = "메뉴 생성")
@@ -58,11 +60,11 @@ class MenuController(
         @ParameterObject @PageableDefault(size = 20, sort = ["id"], direction = Sort.Direction.DESC)
         pageable: Pageable,
     ): SliceResult<MenuResponse> =
-        SliceResult.from(menuService.getAll(pageable.withIdTiebreaker()), MenuResponse::from)
+        SliceResult.from(menuQueryRepository.findAll(pageable.withIdTiebreaker()), MenuResponse::from)
 
     @Operation(summary = "메뉴 전체 건수 조회")
     @GetMapping("/count")
-    fun count(): CountResult = CountResult(menuService.count())
+    fun count(): CountResult = CountResult(menuQueryRepository.count())
 
     @Operation(summary = "메뉴 수정")
     @PutMapping("/{id}")
